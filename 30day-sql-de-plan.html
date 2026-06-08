@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>30-Day SQL & Data Engineering Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;800&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:     #07080a;
+  --s1:     #0d0f12;
+  --s2:     #111418;
+  --s3:     #181c22;
+  --border: #1e242c;
+  --b2:     #252d38;
+  --cyan:   #00e5ff;
+  --lime:   #aeea00;
+  --amber:  #ffab00;
+  --red:    #ff1744;
+  --teal:   #1de9b6;
+  --blue:   #2979ff;
+  --muted:  #4a5568;
+  --muted2: #2d3748;
+  --text:   #dde3ed;
+  --dim:    #8896a8;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Barlow',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* scanline overlay */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,.15) 2px,
+    rgba(0,0,0,.15) 4px
+  );
+  pointer-events:none;z-index:0;opacity:.4;
+}
+
+/* noise texture */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;opacity:.6;
+}
+
+.wrap{max-width:1300px;margin:0 auto;padding:0 24px;position:relative;z-index:1;}
+
+/* ── HEADER ── */
+header{
+  padding:48px 0 36px;
+  border-bottom:1px solid var(--border);
+  position:relative;
+}
+.term-line{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;color:var(--cyan);
+  letter-spacing:2px;margin-bottom:8px;
+  opacity:.7;
+}
+.term-line::before{content:'> ';}
+
+.h-title{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:clamp(48px,8vw,100px);
+  font-weight:800;
+  line-height:.88;
+  letter-spacing:-1px;
+  text-transform:uppercase;
+}
+.h-title .t1{
+  color:#fff;
+  display:block;
+}
+.h-title .t2{
+  display:block;
+  background:linear-gradient(90deg,var(--cyan) 0%,var(--lime) 60%,var(--amber) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.h-sub{
+  font-family:'Share Tech Mono',monospace;
+  font-size:12px;color:var(--dim);
+  margin-top:16px;line-height:1.9;
+}
+.h-sub .hl{color:var(--amber);}
+.h-sub .hl2{color:var(--lime);}
+.h-sub .hl3{color:var(--cyan);}
+
+.kpi-strip{
+  display:flex;flex-wrap:wrap;gap:0;
+  margin-top:32px;
+  border:1px solid var(--b2);
+  width:fit-content;
+}
+.kpi{
+  padding:14px 24px;
+  border-right:1px solid var(--b2);
+  display:flex;flex-direction:column;gap:3px;
+}
+.kpi:last-child{border-right:none;}
+.kn{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:32px;font-weight:800;line-height:1;
+}
+.kl{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--muted);
+}
+
+/* ── TAB NAV ── */
+.tabs{
+  display:flex;flex-wrap:wrap;gap:0;
+  padding:28px 0 0;
+  border-bottom:1px solid var(--border);
+  margin-bottom:32px;
+}
+.tab{
+  padding:10px 20px;background:transparent;border:none;
+  font-family:'Share Tech Mono',monospace;font-size:11px;
+  letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--muted);cursor:pointer;
+  border-bottom:2px solid transparent;
+  position:relative;top:1px;transition:all .2s;
+}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--cyan);border-bottom-color:var(--cyan);}
+.tab.wk2.active{color:var(--lime);border-bottom-color:var(--lime);}
+.tab.wk3.active{color:var(--amber);border-bottom-color:var(--amber);}
+.tab.wk4.active{color:var(--teal);border-bottom-color:var(--teal);}
+.tab.res.active{color:var(--red);border-bottom-color:var(--red);}
+
+/* ── PAGE ── */
+.page{display:none;}
+.page.active{display:block;}
+
+/* ── PHASE BANNER ── */
+.pbanner{
+  padding:22px 28px;margin-bottom:28px;
+  background:var(--s1);
+  border:1px solid var(--b2);
+  display:flex;justify-content:space-between;
+  align-items:flex-start;flex-wrap:wrap;gap:16px;
+  position:relative;overflow:hidden;
+}
+.pbanner::before{
+  content:'';position:absolute;
+  left:0;top:0;bottom:0;width:3px;
+}
+.pbanner.c::before{background:var(--cyan);}
+.pbanner.l::before{background:var(--lime);}
+.pbanner.a::before{background:var(--amber);}
+.pbanner.t::before{background:var(--teal);}
+
+.pbanner-ghost{
+  position:absolute;right:0;top:50%;transform:translateY(-50%);
+  font-family:'Barlow Condensed',sans-serif;font-size:100px;font-weight:800;
+  opacity:.04;line-height:1;pointer-events:none;user-select:none;
+  text-transform:uppercase;color:#fff;padding-right:16px;
+}
+.p-tag{
+  font-family:'Share Tech Mono',monospace;font-size:10px;
+  letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;
+}
+.p-tag.c{color:var(--cyan);}
+.p-tag.l{color:var(--lime);}
+.p-tag.a{color:var(--amber);}
+.p-tag.t{color:var(--teal);}
+
+.p-name{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:26px;font-weight:800;letter-spacing:2px;
+  text-transform:uppercase;color:#fff;
+}
+.p-desc{font-size:13px;color:var(--dim);margin-top:6px;max-width:640px;line-height:1.6;}
+.p-meta{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);text-align:right;line-height:1.8;}
+
+/* ── DAY CARDS ── */
+.day-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(380px,1fr));
+  gap:12px;margin-bottom:36px;
+}
+
+.dcard{
+  background:var(--s1);border:1px solid var(--border);
+  overflow:hidden;transition:border-color .2s,transform .15s;
+}
+.dcard:hover{border-color:var(--b2);transform:translateY(-1px);}
+
+.dcard-top{
+  padding:14px 16px 12px;
+  border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:flex-start;
+  gap:8px;background:var(--s2);
+}
+.dcard-num{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;letter-spacing:2px;color:var(--muted);
+  text-transform:uppercase;margin-bottom:4px;
+}
+.dcard-title{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:17px;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;color:#fff;
+}
+.badge{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;padding:3px 9px;
+  letter-spacing:1px;white-space:nowrap;flex-shrink:0;
+  height:fit-content;
+}
+.badge.sql{background:rgba(0,229,255,.1);color:var(--cyan);}
+.badge.de{background:rgba(174,234,0,.1);color:var(--lime);}
+.badge.proj{background:rgba(255,171,0,.1);color:var(--amber);}
+.badge.mock{background:rgba(255,23,68,.1);color:var(--red);}
+.badge.hard{background:rgba(41,121,255,.1);color:var(--blue);}
+.badge.adv{background:rgba(29,233,182,.1);color:var(--teal);}
+
+.dcard-body{padding:0;}
+
+.row{
+  display:flex;gap:0;
+  border-bottom:1px solid var(--border);
+}
+.row:last-child{border-bottom:none;}
+.row:hover{background:rgba(255,255,255,.02);}
+
+.day-id{
+  font-family:'Share Tech Mono',monospace;font-size:10px;
+  color:var(--muted);min-width:38px;padding:9px 0 9px 14px;
+  flex-shrink:0;display:flex;align-items:flex-start;padding-top:10px;
+}
+.row-content{
+  flex:1;padding:9px 14px 9px 10px;font-size:12.5px;
+  color:var(--text);line-height:1.45;
+  border-left:2px solid var(--border);
+}
+.row.project .row-content{border-left-color:rgba(255,171,0,.4);}
+.row.project{background:rgba(255,171,0,.03);}
+.row-content b{color:var(--amber);}
+.row-content .c{color:var(--cyan);}
+.row-content .l{color:var(--lime);}
+.row-content .t{color:var(--teal);}
+.row-content code{
+  font-family:'Share Tech Mono',monospace;font-size:10.5px;
+  background:rgba(0,229,255,.08);color:var(--cyan);
+  padding:1px 5px;
+}
+.row-qs{
+  font-family:'Share Tech Mono',monospace;font-size:9px;
+  color:var(--muted);padding:9px 12px 9px 8px;
+  flex-shrink:0;display:flex;align-items:flex-start;padding-top:11px;
+  white-space:nowrap;
+}
+
+/* topic tag */
+.ttag{
+  display:inline-block;font-family:'Share Tech Mono',monospace;
+  font-size:8px;padding:1px 6px;letter-spacing:1px;
+  margin-right:4px;margin-bottom:2px;
+}
+.ttag.sql{background:rgba(0,229,255,.12);color:var(--cyan);}
+.ttag.de{background:rgba(174,234,0,.12);color:var(--lime);}
+.ttag.proj{background:rgba(255,171,0,.15);color:var(--amber);}
+.ttag.mock{background:rgba(255,23,68,.1);color:var(--red);}
+.ttag.tool{background:rgba(29,233,182,.12);color:var(--teal);}
+
+/* ── RESOURCES / TOOLS ── */
+.res-section{
+  background:var(--s1);border:1px solid var(--b2);
+  padding:24px;margin-bottom:28px;
+}
+.res-h{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:18px;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;margin-bottom:18px;
+  display:flex;align-items:center;gap:12px;
+}
+.res-h::after{content:'';flex:1;height:1px;background:var(--border);}
+
+.tool-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:10px;margin-bottom:24px;
+}
+.tool-card{
+  background:var(--s2);border:1px solid var(--border);
+  padding:14px;
+}
+.tool-name{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:15px;font-weight:700;letter-spacing:1px;
+  color:#fff;margin-bottom:4px;
+}
+.tool-cat{
+  font-family:'Share Tech Mono',monospace;font-size:8px;
+  letter-spacing:2px;color:var(--muted);margin-bottom:8px;
+}
+.tool-desc{font-size:11.5px;color:var(--dim);line-height:1.5;}
+
+.schedule-table{overflow-x:auto;margin-bottom:24px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{
+  background:var(--s3);padding:10px 14px;text-align:left;
+  font-family:'Share Tech Mono',monospace;font-size:9px;
+  letter-spacing:2px;text-transform:uppercase;color:var(--muted);
+  border-bottom:1px solid var(--b2);
+}
+td{
+  padding:9px 14px;border-bottom:1px solid var(--border);
+  vertical-align:top;line-height:1.5;color:var(--text);
+}
+tr:hover td{background:rgba(255,255,255,.015);}
+td:first-child{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--cyan);white-space:nowrap;}
+td b{color:var(--amber);}
+td .l{color:var(--lime);}
+td .t{color:var(--teal);}
+
+/* concept strips */
+.concept-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:10px;margin-bottom:24px;
+}
+.concept-card{
+  background:var(--s2);border:1px solid var(--border);padding:16px;
+}
+.con-h{
+  font-family:'Barlow Condensed',sans-serif;font-size:14px;
+  font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  color:#fff;margin-bottom:10px;display:flex;align-items:center;gap:8px;
+}
+.con-h::before{
+  content:'';width:8px;height:8px;
+  border-radius:0;flex-shrink:0;
+}
+.con-h.c::before{background:var(--cyan);}
+.con-h.l::before{background:var(--lime);}
+.con-h.a::before{background:var(--amber);}
+.con-h.t::before{background:var(--teal);}
+.con-list{list-style:none;}
+.con-list li{
+  font-size:11.5px;color:var(--dim);
+  padding:3px 0 3px 14px;position:relative;line-height:1.4;
+  border-bottom:1px solid var(--border);
+}
+.con-list li:last-child{border-bottom:none;}
+.con-list li::before{content:'_';position:absolute;left:0;color:var(--muted);font-family:'Share Tech Mono',monospace;font-size:9px;}
+
+.sec-label{
+  font-family:'Share Tech Mono',monospace;font-size:10px;
+  letter-spacing:3px;text-transform:uppercase;
+  color:var(--red);margin-bottom:16px;
+  display:flex;align-items:center;gap:10px;
+}
+.sec-label::after{content:'';flex:1;height:1px;background:rgba(255,23,68,.2);}
+
+footer{
+  border-top:1px solid var(--border);
+  padding:24px 0;text-align:center;
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;color:var(--muted);letter-spacing:3px;
+  margin-top:16px;
+}
+footer .hl{color:var(--lime);}
+
+@media(max-width:640px){
+  .day-grid{grid-template-columns:1fr;}
+  .kpi-strip{flex-wrap:wrap;}
+  .kpi{border-right:none;border-bottom:1px solid var(--b2);}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<header>
+  <div class="term-line">LOADING MODULE: SQL_AND_DATA_ENGINEERING // 30_DAYS // FULL_STACK</div>
+  <div class="h-title">
+    <span class="t1">30-DAY</span>
+    <span class="t2">SQL + DATA ENG</span>
+  </div>
+  <div class="h-sub">
+    Week 1: <span class="hl">SQL Foundations → Advanced Queries</span> &nbsp;|&nbsp;
+    Week 2: <span class="hl2">Python for Data + Pandas + ETL</span><br>
+    Week 3: <span class="hl3">Data Pipelines + Spark + Airflow</span> &nbsp;|&nbsp;
+    Week 4: <span class="hl">Projects + Mock Interviews + System Design</span>
+  </div>
+  <div class="kpi-strip">
+    <div class="kpi"><div class="kn" style="color:var(--cyan)">30</div><div class="kl">Days</div></div>
+    <div class="kpi"><div class="kn" style="color:var(--lime)">200+</div><div class="kl">SQL Problems</div></div>
+    <div class="kpi"><div class="kn" style="color:var(--amber)">4</div><div class="kl">Real Projects</div></div>
+    <div class="kpi"><div class="kn" style="color:var(--teal)">10+</div><div class="kl">DE Tools</div></div>
+    <div class="kpi"><div class="kn" style="color:var(--red)">8</div><div class="kl">Mock Rounds</div></div>
+  </div>
+</header>
+
+<!-- TABS -->
+<nav class="tabs">
+  <button class="tab active"    onclick="show(0)">WEEK 1 · SQL</button>
+  <button class="tab wk2"       onclick="show(1)">WEEK 2 · PYTHON+PANDAS</button>
+  <button class="tab wk3"       onclick="show(2)">WEEK 3 · PIPELINES</button>
+  <button class="tab wk4"       onclick="show(3)">WEEK 4 · PROJECTS+MOCK</button>
+  <button class="tab res"       onclick="show(4)">TOOLS+RESOURCES</button>
+</nav>
+
+
+<!-- ════════════════════════════════
+     WEEK 1 — SQL
+════════════════════════════════ -->
+<div class="page active" id="pg0">
+<div class="pbanner c">
+  <div class="pbanner-ghost">SQL</div>
+  <div>
+    <div class="p-tag c">WEEK 1 · DAYS 1–7</div>
+    <div class="p-name">SQL MASTERY — FROM ZERO TO WINDOW FUNCTIONS</div>
+    <div class="p-desc">Full SQL syllabus in 7 days. Basic queries → Joins → Aggregations → Subqueries → CTEs → Window Functions → Advanced Optimization. Practice on LeetCode SQL + StrataScratch daily.</div>
+  </div>
+  <div class="p-meta">7 days · 70+ problems<br>Platforms: LeetCode SQL<br>StrataScratch · HackerRank SQL</div>
+</div>
+
+<div class="day-grid">
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 01</div><div class="dcard-title">SQL BASICS + SELECT</div></div>
+    <span class="badge sql">SQL</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content"><b>Theory:</b> Relational model, tables, primary keys, foreign keys, NULL semantics. Setup: PostgreSQL locally OR use db-fiddle.com</div></div>
+    <div class="row"><span class="day-id">Q1</span><div class="row-content"><code>SELECT</code>, <code>WHERE</code>, <code>ORDER BY</code>, <code>LIMIT</code> — <b>Recyclable and Low Fat Products</b>, Find Customer Referee</div><span class="row-qs">5Q</span></div>
+    <div class="row"><span class="day-id">Q2</span><div class="row-content"><code>DISTINCT</code>, <code>BETWEEN</code>, <code>IN</code>, <code>LIKE</code>, <code>IS NULL</code> — <b>Big Countries</b>, Article Views, Invalid Tweets</div><span class="row-qs">5Q</span></div>
+    <div class="row"><span class="day-id">Q3</span><div class="row-content"><b>String functions:</b> <code>UPPER</code>, <code>LOWER</code>, <code>CONCAT</code>, <code>LENGTH</code>, <code>SUBSTRING</code>, <code>TRIM</code></div><span class="row-qs">3Q</span></div>
+    <div class="row"><span class="day-id">Q4</span><div class="row-content"><b>Date functions:</b> <code>DATE_DIFF</code>, <code>DATE_ADD</code>, <code>EXTRACT</code>, <code>DATE_FORMAT</code>, <code>NOW()</code></div><span class="row-qs">3Q</span></div>
+    <div class="row project"><span class="day-id">END</span><div class="row-content"><span class="ttag proj">NOTES</span> Write down every function learned. Keep a personal SQL cheatsheet — add to it every day.</div></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 02</div><div class="dcard-title">JOINS — ALL TYPES</div></div>
+    <span class="badge sql">SQL</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content"><b>Theory:</b> INNER, LEFT, RIGHT, FULL OUTER, CROSS, SELF joins. Draw Venn diagrams for each. Understand NULL propagation in outer joins.</div></div>
+    <div class="row"><span class="day-id">Q1</span><div class="row-content"><code>INNER JOIN</code> — <b>Combine Two Tables</b>, Employee Bonus, Customer Orders</div><span class="row-qs">4Q</span></div>
+    <div class="row"><span class="day-id">Q2</span><div class="row-content"><code>LEFT JOIN</code> — <b>Employees Without Bonus</b>, Students with No Exam, Customers Who Never Order</div><span class="row-qs">4Q</span></div>
+    <div class="row"><span class="day-id">Q3</span><div class="row-content"><b>SELF JOIN</b> — <b>Employees Earning More Than Manager</b>, Employee Manager Hierarchy</div><span class="row-qs">3Q</span></div>
+    <div class="row"><span class="day-id">Q4</span><div class="row-content"><b>Multi-table joins:</b> 3+ table joins — <b>Student Exam attendance</b>, Department Salary ranking</div><span class="row-qs">3Q</span></div>
+    <div class="row"><span class="day-id">Q5</span><div class="row-content"><b>Anti-join pattern:</b> <code>LEFT JOIN ... WHERE b.id IS NULL</code> — find missing records</div><span class="row-qs">2Q</span></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 03</div><div class="dcard-title">AGGREGATIONS + GROUP BY</div></div>
+    <span class="badge sql">SQL</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content"><b>Theory:</b> <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>. GROUP BY execution order. HAVING vs WHERE. NULLs in aggregation.</div></div>
+    <div class="row"><span class="day-id">Q1</span><div class="row-content"><b>Basic aggregations:</b> <code>GROUP BY</code> + <code>HAVING</code> — <b>Classes with 5+ Students</b>, Actors and Directors</div><span class="row-qs">4Q</span></div>
+    <div class="row"><span class="day-id">Q2</span><div class="row-content"><b>Conditional aggregation:</b> <code>SUM(CASE WHEN ... END)</code>, <code>COUNT(DISTINCT)</code> — <b>Game Play Analysis</b></div><span class="row-qs">4Q</span></div>
+    <div class="row"><span class="day-id">Q3</span><div class="row-content"><b>Multi-level grouping:</b> <b>User Activity per Month</b>, Sales by Category + Month</div><span class="row-qs">3Q</span></div>
+    <div class="row"><span class="day-id">Q4</span><div class="row-content"><code>ROLLUP</code>, <code>CUBE</code>, <code>GROUPING SETS</code> — subtotals, grand totals. <b>StrataScratch: Revenue by quarter</b></div><span class="row-qs">3Q</span></div>
+    <div class="row project"><span class="day-id">PRAC</span><div class="row-content"><span class="ttag proj">PRACTICE</span> StrataScratch: "Find the top 3 products by revenue per category" — medium difficulty</div></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 04</div><div class="dcard-title">SUBQUERIES + CTEs</div></div>
+    <span class="badge sql">SQL</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content"><b>Theory:</b> Correlated vs non-correlated subqueries. CTE syntax <code>WITH name AS (...)</code>. When to use CTE vs subquery vs temp table.</div></div>
+    <div class="row"><span class="day-id">Q1</span><div class="row-content"><b>Scalar subquery:</b> <b>Second Highest Salary</b>, Nth Highest Salary</div><span class="row-qs">3Q</span></div>
+    <div class="row"><span class="day-id">Q2</span><div class="row-content"><b>IN/EXISTS subquery:</b> <b>Department Highest Salary</b>, Managers with 5+ reports</div><span class="row-qs">3Q</span></div>
+    <div class="row"><span class="day-id">Q3</span><div class="row-content"><b>CTEs:</b> <b>Consecutive Available Seats</b>, Game Play Analysis IV — rewrite subqueries as CTEs</div><span class="row-qs">3Q</span></div>
+    <div class="row"><span class="day-id">Q4</span><div class="row-content"><b>Recursive CTE:</b> Employee hierarchy tree, generate series 1–100, path finding in org chart</div><span class="row-qs">2Q</span></div>
+    <div class="row"><span class="day-id">Q5</span><div class="row-content"><b>Multiple CTEs:</b> Chain 3+ CTEs for complex analytics — <b>StrataScratch premium problem</b></div><span class="row-qs">2Q</span></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 05</div><div class="dcard-title">WINDOW FUNCTIONS ⚡</div></div>
+    <span class="badge hard">HARD</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content"><b>Theory:</b> <code>OVER(PARTITION BY ... ORDER BY ...)</code>. Frame clauses: <code>ROWS BETWEEN</code>, <code>RANGE BETWEEN</code>. Difference from GROUP BY.</div></div>
+    <div class="row"><span class="day-id">Q1</span><div class="row-content"><b>Ranking:</b> <code>ROW_NUMBER()</code>, <code>RANK()</code>, <code>DENSE_RANK()</code> — <b>Rank Scores</b>, Department Top 3 Salaries</div><span class="row-qs">4Q</span></div>
+    <div class="row"><span class="day-id">Q2</span><div class="row-content"><b>Offset:</b> <code>LAG()</code>, <code>LEAD()</code>, <code>FIRST_VALUE()</code>, <code>LAST_VALUE()</code> — <b>Exchange Seats</b>, Media Salary, YoY growth</div><span class="row-qs">4Q</span></div>
+    <div class="row"><span class="day-id">Q3</span><div class="row-content"><b>Aggregate windows:</b> running <code>SUM</code>, running <code>AVG</code>, moving 7-day avg — <b>Running Total of Orders</b></div><span class="row-qs">3Q</span></div>
+    <div class="row"><span class="day-id">Q4</span><div class="row-content"><b>NTILE, PERCENT_RANK, CUME_DIST</b> — percentile bucketing, top 10% earners</div><span class="row-qs">2Q</span></div>
+    <div class="row project"><span class="day-id">BIG</span><div class="row-content"><span class="ttag mock">HARD</span> <b>Human Traffic of Stadium</b>, Consecutive Numbers, Department Top 3 Salaries</div><span class="row-qs">3Q</span></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 06</div><div class="dcard-title">ADVANCED SQL PATTERNS</div></div>
+    <span class="badge hard">HARD</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content"><b>Theory:</b> Pivot/Unpivot, gaps & islands, sessionization, median calculation, percentile approximation.</div></div>
+    <div class="row"><span class="day-id">Q1</span><div class="row-content"><b>PIVOT:</b> <code>CASE WHEN + GROUP BY</code> — <b>Reformat Department Table</b>, Monthly revenue pivot</div><span class="row-qs">3Q</span></div>
+    <div class="row"><span class="day-id">Q2</span><div class="row-content"><b>Gaps & Islands:</b> consecutive date ranges, session grouping — <b>Number of Consecutive Days logged in</b></div><span class="row-qs">2Q</span></div>
+    <div class="row"><span class="day-id">Q3</span><div class="row-content"><b>Median:</b> using <code>PERCENTILE_CONT</code> or row number technique — <b>Find Median Given Frequency</b></div><span class="row-qs">2Q</span></div>
+    <div class="row"><span class="day-id">Q4</span><div class="row-content"><b>JSON in SQL:</b> <code>JSON_EXTRACT</code>, <code>JSON_VALUE</code>, <code>->></code> operator in PostgreSQL — parse nested data</div><span class="row-qs">2Q</span></div>
+    <div class="row"><span class="day-id">Q5</span><div class="row-content"><b>StrataScratch Hard:</b> User retention rate, cohort analysis, week-over-week active users</div><span class="row-qs">3Q</span></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 07</div><div class="dcard-title">SQL PERFORMANCE + MOCK</div></div>
+    <span class="badge mock">MOCK</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content"><b>Theory: Query Optimization</b> — <code>EXPLAIN ANALYZE</code>, index types (B-tree, Hash, GIN), query planner, covering indexes, index selectivity</div></div>
+    <div class="row"><span class="day-id">OPT</span><div class="row-content"><b>When to index:</b> high cardinality, frequent WHERE/JOIN columns. <b>When NOT to:</b> small tables, write-heavy. Composite index column order.</div></div>
+    <div class="row"><span class="day-id">OPT</span><div class="row-content"><b>Anti-patterns:</b> <code>SELECT *</code>, functions on indexed columns, <code>OR</code> vs <code>UNION</code>, implicit type cast, N+1 queries</div></div>
+    <div class="row"><span class="day-id">MOCK</span><div class="row-content"><span class="ttag mock">MOCK 1</span> <b>SQL Interview Simulation:</b> 5 LeetCode SQL hards timed (10 min each) — no hints</div><span class="row-qs">5Q</span></div>
+    <div class="row project"><span class="day-id">REV</span><div class="row-content"><span class="ttag proj">REVIEW</span> Review all Week 1 mistakes. Update cheatsheet. Write your own notes on window functions.</div></div>
+  </div>
+</div>
+
+</div><!-- day-grid -->
+</div><!-- page 0 -->
+
+
+<!-- ════════════════════════════════
+     WEEK 2 — PYTHON + PANDAS
+════════════════════════════════ -->
+<div class="page" id="pg1">
+<div class="pbanner l">
+  <div class="pbanner-ghost">PANDAS</div>
+  <div>
+    <div class="p-tag l">WEEK 2 · DAYS 8–14</div>
+    <div class="p-name">PYTHON FOR DATA + PANDAS + ETL BASICS</div>
+    <div class="p-desc">Python data manipulation with Pandas, NumPy, and file I/O. SQL-to-Pandas translation. Data cleaning, transformation, and your first ETL script. Core skill for any Data Engineering role.</div>
+  </div>
+  <div class="p-meta">7 days · real datasets<br>Tools: Python 3.10+<br>Pandas · NumPy · SQLAlchemy</div>
+</div>
+
+<div class="day-grid">
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 08</div><div class="dcard-title">PYTHON DATA ESSENTIALS</div></div>
+    <span class="badge de">PYTHON</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content"><b>Setup:</b> Python env, Jupyter/VSCode, install pandas, numpy, matplotlib, sqlalchemy, psycopg2. Use Kaggle Notebooks if needed (free GPU).</div></div>
+    <div class="row"><span class="day-id">P1</span><div class="row-content"><b>List comprehensions, generators, decorators</b> — data engineering patterns. <code>yield</code>, <code>@functools.lru_cache</code></div></div>
+    <div class="row"><span class="day-id">P2</span><div class="row-content"><b>File I/O:</b> read/write CSV, JSON, Parquet, Excel with Python. <code>open()</code>, <code>json.load()</code>, <code>csv.DictReader</code></div></div>
+    <div class="row"><span class="day-id">P3</span><div class="row-content"><b>Error handling + logging:</b> <code>try/except/finally</code>, <code>logging</code> module — critical for pipelines that run unattended</div></div>
+    <div class="row project"><span class="day-id">LAB</span><div class="row-content"><span class="ttag proj">LAB</span> Download a Kaggle dataset (e.g. NYC Taxi or Sales data), load with Python, print basic stats</div></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 09</div><div class="dcard-title">PANDAS FOUNDATIONS</div></div>
+    <span class="badge de">PANDAS</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content"><b>Theory:</b> DataFrame vs Series. Index, dtypes, memory layout. <code>pd.read_csv</code>, <code>pd.read_json</code>, <code>pd.read_parquet</code></div></div>
+    <div class="row"><span class="day-id">P1</span><div class="row-content"><b>Selection:</b> <code>.loc[]</code>, <code>.iloc[]</code>, boolean indexing, <code>.query()</code>, chained indexing pitfalls (<code>SettingWithCopyWarning</code>)</div></div>
+    <div class="row"><span class="day-id">P2</span><div class="row-content"><b>Operations:</b> <code>.apply()</code>, <code>.map()</code>, <code>.applymap()</code>, vectorized ops. Why <code>apply</code> is slow and when to avoid it.</div></div>
+    <div class="row"><span class="day-id">P3</span><div class="row-content"><b>SQL equivalent in Pandas:</b> <code>SELECT</code>→<code>[cols]</code>, <code>WHERE</code>→<code>.query</code>, <code>ORDER BY</code>→<code>.sort_values</code>, <code>LIMIT</code>→<code>.head</code></div></div>
+    <div class="row project"><span class="day-id">LAB</span><div class="row-content"><span class="ttag proj">LAB</span> LeetCode "Pandas" problems (they exist!) — Solve 5 pandas versions of SQL problems you already solved</div><span class="row-qs">5Q</span></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 10</div><div class="dcard-title">PANDAS ADVANCED + GROUPBY</div></div>
+    <span class="badge de">PANDAS</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">P1</span><div class="row-content"><b>GroupBy:</b> <code>.groupby().agg()</code>, named aggregation <code>agg(new_col=('col','func'))</code>, <code>transform()</code>, <code>filter()</code></div></div>
+    <div class="row"><span class="day-id">P2</span><div class="row-content"><b>Merge/Join:</b> <code>pd.merge(how='left/right/inner/outer')</code>, <code>pd.concat</code>, <code>join()</code>. Handles duplicate columns.</div></div>
+    <div class="row"><span class="day-id">P3</span><div class="row-content"><b>Window functions in Pandas:</b> <code>.rolling()</code>, <code>.expanding()</code>, <code>.shift()</code>, <code>.rank()</code>, <code>.cumsum()</code></div></div>
+    <div class="row"><span class="day-id">P4</span><div class="row-content"><b>Pivot tables:</b> <code>pd.pivot_table()</code>, <code>pd.melt()</code>, <code>pd.crosstab()</code> — reshape wide ↔ long</div></div>
+    <div class="row project"><span class="day-id">LAB</span><div class="row-content"><span class="ttag proj">LAB</span> Kaggle dataset: compute monthly cohort retention, rolling 7-day average, group-level percentiles</div></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 11</div><div class="dcard-title">DATA CLEANING + QUALITY</div></div>
+    <span class="badge de">PANDAS</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content"><b>Theory:</b> Data quality dimensions — completeness, accuracy, consistency, timeliness. Why bad data = bad pipelines.</div></div>
+    <div class="row"><span class="day-id">P1</span><div class="row-content"><b>Missing data:</b> <code>.isna()</code>, <code>.fillna()</code>, <code>.dropna()</code>, forward/backward fill <code>ffill/bfill</code>, interpolation</div></div>
+    <div class="row"><span class="day-id">P2</span><div class="row-content"><b>Duplicates:</b> <code>.duplicated()</code>, <code>.drop_duplicates(subset=, keep=)</code>, fuzzy dedup strategies</div></div>
+    <div class="row"><span class="day-id">P3</span><div class="row-content"><b>Type casting:</b> <code>.astype()</code>, <code>pd.to_datetime()</code>, <code>pd.to_numeric(errors='coerce')</code>, categorical dtype</div></div>
+    <div class="row"><span class="day-id">P4</span><div class="row-content"><b>Outlier detection:</b> IQR method, Z-score, <code>.clip()</code>, domain-based rules. Write a <code>validate_df()</code> function.</div></div>
+    <div class="row project"><span class="day-id">LAB</span><div class="row-content"><span class="ttag proj">LAB</span> Take a messy Kaggle dataset, write a full cleaning pipeline that outputs a validated, clean Parquet file</div></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 12</div><div class="dcard-title">SQL + PYTHON INTEGRATION</div></div>
+    <span class="badge de">SQLALCHEMY</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content"><b>Theory:</b> ORM vs raw SQL. Connection pooling. When to query in DB vs pull to Python. Database drivers: psycopg2, pymysql, cx_Oracle.</div></div>
+    <div class="row"><span class="day-id">P1</span><div class="row-content"><b>SQLAlchemy:</b> <code>create_engine()</code>, <code>pd.read_sql()</code>, <code>df.to_sql(if_exists='replace/append')</code></div></div>
+    <div class="row"><span class="day-id">P2</span><div class="row-content"><b>Parameterized queries:</b> prevent SQL injection. <code>text("SELECT * WHERE id = :id")</code> with bound params.</div></div>
+    <div class="row"><span class="day-id">P3</span><div class="row-content"><b>Transactions:</b> <code>with engine.begin() as conn:</code> — atomic writes, rollback on error</div></div>
+    <div class="row project"><span class="day-id">LAB</span><div class="row-content"><span class="ttag proj">LAB</span> Load cleaned CSV → PostgreSQL → query with Python → transform → write back aggregated table</div></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 13</div><div class="dcard-title">FIRST ETL PIPELINE</div></div>
+    <span class="badge proj">PROJECT</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content"><b>Theory: ETL vs ELT.</b> Extract → Transform → Load. Data lake vs data warehouse. Schema-on-read vs schema-on-write.</div></div>
+    <div class="row"><span class="day-id">BUILD</span><div class="row-content"><b>Build ETL script:</b> Extract from CSV/API → clean with Pandas → validate → load to PostgreSQL. Modular functions for each stage.</div></div>
+    <div class="row"><span class="day-id">BUILD</span><div class="row-content"><b>Add:</b> logging, error handling, idempotency (re-run safe), config file (<code>.env</code> / <code>config.yaml</code>), command-line args</div></div>
+    <div class="row"><span class="day-id">BUILD</span><div class="row-content"><b>Test:</b> unit test each function with <code>pytest</code>. Mock the DB connection. Test edge cases: empty input, duplicate records.</div></div>
+    <div class="row project"><span class="day-id">🎯</span><div class="row-content"><span class="ttag proj">PROJECT 1</span> <b>ETL: Weather API → PostgreSQL</b> — fetch daily weather data, clean, store, query trends. Push to GitHub.</div></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 14</div><div class="dcard-title">SQL MOCK + PANDAS MOCK</div></div>
+    <span class="badge mock">MOCK</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">MOCK</span><div class="row-content"><span class="ttag mock">MOCK 2</span> <b>SQL Interview Round:</b> 5 StrataScratch interview questions from real companies (Google/Meta) — timed 45 min</div><span class="row-qs">5Q</span></div>
+    <div class="row"><span class="day-id">MOCK</span><div class="row-content"><span class="ttag mock">MOCK 3</span> <b>Pandas Challenge:</b> Given a messy dataframe, produce a specific aggregated output — 3 problems, 30 min each</div><span class="row-qs">3Q</span></div>
+    <div class="row"><span class="day-id">REV</span><div class="row-content">Review all Week 2 gaps. Identify what SQL concepts you struggled to translate to Pandas and vice versa.</div></div>
+    <div class="row project"><span class="day-id">GH</span><div class="row-content"><span class="ttag proj">GITHUB</span> Push ETL project. Write a clear README with: what it does, how to run it, schema diagram.</div></div>
+  </div>
+</div>
+
+</div>
+</div>
+
+
+<!-- ════════════════════════════════
+     WEEK 3 — PIPELINES + SPARK
+════════════════════════════════ -->
+<div class="page" id="pg2">
+<div class="pbanner a">
+  <div class="pbanner-ghost">SPARK</div>
+  <div>
+    <div class="p-tag a">WEEK 3 · DAYS 15–21</div>
+    <div class="p-name">DATA PIPELINES · SPARK · AIRFLOW · CLOUD</div>
+    <div class="p-desc">Big data tools: PySpark for distributed processing, Apache Airflow for workflow orchestration, data warehousing concepts (Star schema, Snowflake schema), and cloud data services (AWS/GCP basics).</div>
+  </div>
+  <div class="p-meta">7 days · pipeline builds<br>Tools: PySpark · Airflow<br>dbt · BigQuery / Redshift</div>
+</div>
+
+<div class="day-grid">
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 15</div><div class="dcard-title">DATA WAREHOUSE DESIGN</div></div>
+    <span class="badge adv">DWH</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content"><b>Theory: OLTP vs OLAP.</b> Data warehouse architecture. Kimball vs Inmon. Staging → ODS → DWH → Data Mart layers.</div></div>
+    <div class="row"><span class="day-id">T1</span><div class="row-content"><b>Star Schema:</b> Fact table + Dimension tables. Grain definition. Slowly Changing Dimensions (SCD Type 1, 2, 3). Surrogate keys.</div></div>
+    <div class="row"><span class="day-id">T2</span><div class="row-content"><b>Snowflake Schema:</b> normalized dimensions. When to use vs Star. Galaxy schema for multiple fact tables.</div></div>
+    <div class="row"><span class="day-id">T3</span><div class="row-content"><b>Columnar storage:</b> why Parquet/ORC beats CSV for analytics. Compression, predicate pushdown, projection pushdown.</div></div>
+    <div class="row project"><span class="day-id">LAB</span><div class="row-content"><span class="ttag proj">DESIGN</span> Design a star schema for an e-commerce platform: orders, products, customers, dates, promotions. Draw ERD.</div></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 16</div><div class="dcard-title">PYSPARK FOUNDATIONS</div></div>
+    <span class="badge adv">SPARK</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content"><b>Theory: Spark Architecture.</b> Driver, Executors, Cluster Manager. RDD → DataFrame → Dataset evolution. DAG execution model.</div></div>
+    <div class="row"><span class="day-id">T1</span><div class="row-content"><b>SparkSession:</b> <code>spark.read.csv/parquet/json</code>, transformations (<code>.select</code>, <code>.filter</code>, <code>.withColumn</code>, <code>.groupBy</code>) vs actions (<code>.count</code>, <code>.show</code>, <code>.write</code>)</div></div>
+    <div class="row"><span class="day-id">T2</span><div class="row-content"><b>Lazy evaluation:</b> why transformations don't run until action. <code>explain()</code> to see physical plan. <code>cache()</code> and <code>persist()</code>.</div></div>
+    <div class="row"><span class="day-id">T3</span><div class="row-content"><b>Spark SQL:</b> <code>df.createOrReplaceTempView("table")</code> → <code>spark.sql("SELECT ...")</code>. SQL + DataFrame API interchangeably.</div></div>
+    <div class="row project"><span class="day-id">LAB</span><div class="row-content"><span class="ttag proj">LAB</span> Use Databricks Community (free) or local PySpark. Process 1M+ row dataset: group, join, aggregate, write Parquet.</div></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 17</div><div class="dcard-title">PYSPARK ADVANCED</div></div>
+    <span class="badge adv">SPARK</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">T1</span><div class="row-content"><b>Joins in Spark:</b> Broadcast join (small table), Sort-merge join (large tables). <code>broadcast(df)</code> hint. Skew handling: salting technique.</div></div>
+    <div class="row"><span class="day-id">T2</span><div class="row-content"><b>Window functions in PySpark:</b> <code>Window.partitionBy().orderBy()</code>, <code>F.lag()</code>, <code>F.rank()</code>, <code>F.sum().over(window)</code></div></div>
+    <div class="row"><span class="day-id">T3</span><div class="row-content"><b>UDFs:</b> Python UDF (<code>udf()</code>) vs Pandas UDF (<code>@pandas_udf</code>) — performance difference. When to avoid UDFs.</div></div>
+    <div class="row"><span class="day-id">T4</span><div class="row-content"><b>Partitioning:</b> <code>repartition()</code> vs <code>coalesce()</code>. Partition by column for writing. Reading with partition pruning.</div></div>
+    <div class="row project"><span class="day-id">LAB</span><div class="row-content"><span class="ttag proj">LAB</span> Replicate your SQL window function solutions from Day 5 in PySpark. Side-by-side comparison.</div></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 18</div><div class="dcard-title">APACHE AIRFLOW</div></div>
+    <span class="badge adv">AIRFLOW</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content"><b>Theory: Workflow orchestration.</b> Why schedulers? Airflow architecture: Scheduler, Webserver, Worker, Metadata DB. DAG = Directed Acyclic Graph.</div></div>
+    <div class="row"><span class="day-id">T1</span><div class="row-content"><b>DAG basics:</b> <code>@dag</code>, <code>@task</code> decorators (TaskFlow API). <code>schedule_interval</code>, <code>start_date</code>, <code>catchup=False</code>. Task dependencies: <code>>></code> operator.</div></div>
+    <div class="row"><span class="day-id">T2</span><div class="row-content"><b>Operators:</b> <code>PythonOperator</code>, <code>BashOperator</code>, <code>PostgresOperator</code>, <code>S3ToRedshiftOperator</code>. Connections in Airflow UI.</div></div>
+    <div class="row"><span class="day-id">T3</span><div class="row-content"><b>XComs:</b> pass data between tasks. Task retries, SLA, email alerts on failure. <code>on_failure_callback</code>.</div></div>
+    <div class="row project"><span class="day-id">BUILD</span><div class="row-content"><span class="ttag proj">BUILD</span> Local Airflow (Docker Compose). Build a DAG: fetch API data → clean → load DB. Schedule daily. Test backfill.</div></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 19</div><div class="dcard-title">DBT — DATA TRANSFORMATION</div></div>
+    <span class="badge adv">DBT</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content"><b>Theory: ELT with dbt.</b> dbt = SQL-based transformation layer. Models, tests, docs. Works on top of your warehouse (Snowflake, BigQuery, Redshift, Postgres).</div></div>
+    <div class="row"><span class="day-id">T1</span><div class="row-content"><b>dbt models:</b> <code>.sql</code> files in <code>models/</code>. <code>{{ ref('model_name') }}</code> for dependencies. Materializations: <code>view</code>, <code>table</code>, <code>incremental</code>, <code>ephemeral</code>.</div></div>
+    <div class="row"><span class="day-id">T2</span><div class="row-content"><b>dbt tests:</b> <code>not_null</code>, <code>unique</code>, <code>accepted_values</code>, <code>relationships</code>. Custom singular tests. <code>dbt test</code> command.</div></div>
+    <div class="row"><span class="day-id">T3</span><div class="row-content"><b>Incremental models:</b> <code>is_incremental()</code> macro, <code>unique_key</code> for upserts. Huge cost savings for large tables.</div></div>
+    <div class="row project"><span class="day-id">BUILD</span><div class="row-content"><span class="ttag proj">BUILD</span> Set up dbt Core + Postgres. Build staging → intermediate → mart models for your ETL project data.</div></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 20</div><div class="dcard-title">CLOUD DATA SERVICES</div></div>
+    <span class="badge adv">CLOUD</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content"><b>Theory: Modern Data Stack.</b> Data Lake (S3/GCS) → Data Warehouse (BigQuery/Snowflake/Redshift) → BI Tool (Looker/Tableau). Separation of storage + compute.</div></div>
+    <div class="row"><span class="day-id">T1</span><div class="row-content"><b>BigQuery:</b> Serverless, columnar, partitioned + clustered tables. <code>PARTITION BY DATE(_PARTITIONTIME)</code>. Query cost optimization.</div></div>
+    <div class="row"><span class="day-id">T2</span><div class="row-content"><b>AWS S3 + Glue + Athena:</b> S3 as data lake, Glue Catalog for schema, Athena for SQL on S3. Serverless analytics pipeline.</div></div>
+    <div class="row"><span class="day-id">T3</span><div class="row-content"><b>Snowflake concepts:</b> Virtual warehouses (compute), databases/schemas/stages, Time Travel, Zero-Copy Cloning, Streams + Tasks.</div></div>
+    <div class="row project"><span class="day-id">LAB</span><div class="row-content"><span class="ttag proj">FREE TIER</span> Create BigQuery project (free $300 credit). Load Parquet from GCS. Run analytical queries. Check byte cost.</div></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 21</div><div class="dcard-title">STREAMING + KAFKA BASICS</div></div>
+    <span class="badge adv">STREAMING</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content"><b>Theory: Batch vs Streaming.</b> Lambda architecture, Kappa architecture. Event time vs processing time. Watermarks for late arrivals.</div></div>
+    <div class="row"><span class="day-id">T1</span><div class="row-content"><b>Kafka for DE:</b> Producer → Topic → Consumer Group. Retention, offset management, consumer lag. Kafka as source/sink for pipelines.</div></div>
+    <div class="row"><span class="day-id">T2</span><div class="row-content"><b>Spark Structured Streaming:</b> <code>spark.readStream</code>, output modes (<code>append</code>, <code>complete</code>, <code>update</code>). Kafka → Spark → PostgreSQL.</div></div>
+    <div class="row"><span class="day-id">T3</span><div class="row-content"><b>Flink concepts (awareness):</b> stateful stream processing, exactly-once semantics, checkpointing. Know when Flink > Spark Streaming.</div></div>
+    <div class="row project"><span class="day-id">LAB</span><div class="row-content"><span class="ttag proj">LAB</span> Docker Compose: Kafka + Zookeeper. Python producer sends fake events. PySpark consumer aggregates per minute.</div></div>
+  </div>
+</div>
+
+</div>
+</div>
+
+
+<!-- ════════════════════════════════
+     WEEK 4 — PROJECTS + MOCK
+════════════════════════════════ -->
+<div class="page" id="pg3">
+<div class="pbanner t">
+  <div class="pbanner-ghost">BUILD</div>
+  <div>
+    <div class="p-tag t">WEEK 4 · DAYS 22–30</div>
+    <div class="p-name">CAPSTONE PROJECTS + INTERVIEW DOMINATION</div>
+    <div class="p-desc">Two end-to-end projects, SQL interview prep at scale, data engineering system design rounds, behavioral + technical mock interviews. By Day 30 you have a portfolio and interview readiness.</div>
+  </div>
+  <div class="p-meta">9 days · 3 projects<br>5 mock rounds<br>GitHub portfolio ready</div>
+</div>
+
+<div class="day-grid">
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 22–23</div><div class="dcard-title">PROJECT 2: END-TO-END PIPELINE</div></div>
+    <span class="badge proj">PROJECT</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row project"><span class="day-id">🎯</span><div class="row-content"><span class="ttag proj">PROJECT 2</span> <b>E-Commerce Analytics Pipeline</b> — full stack DE project</div></div>
+    <div class="row"><span class="day-id">D22</span><div class="row-content"><b>Build:</b> Ingest fake e-commerce data (use Faker lib) → S3/local storage → Airflow DAG orchestrates → PySpark transforms → PostgreSQL DWH</div></div>
+    <div class="row"><span class="day-id">D23</span><div class="row-content"><b>Add:</b> dbt models for staging + mart layer. Data quality tests. Incremental load. Partitioned Parquet output. README + architecture diagram.</div></div>
+    <div class="row"><span class="day-id">STACK</span><div class="row-content">Stack: <span class="ttag tool">Python</span><span class="ttag tool">Airflow</span><span class="ttag tool">PySpark</span><span class="ttag tool">dbt</span><span class="ttag tool">PostgreSQL</span><span class="ttag tool">Docker</span></div></div>
+    <div class="row project"><span class="day-id">GH</span><div class="row-content"><span class="ttag proj">GITHUB</span> Push with full README. Add architecture diagram (draw.io or Excalidraw). This is your resume piece.</div></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 24</div><div class="dcard-title">SQL INTERVIEW BLITZ</div></div>
+    <span class="badge mock">MOCK</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">MOCK</span><div class="row-content"><span class="ttag mock">MOCK 4</span> <b>25 LeetCode SQL problems</b> in 3 hours — aim for all mediums + 5 hards. Track time per question.</div><span class="row-qs">25Q</span></div>
+    <div class="row"><span class="day-id">REV</span><div class="row-content">Review every wrong answer. Write down the pattern. Group into: Window Functions / Aggregation / Join / Subquery / String.</div></div>
+    <div class="row project"><span class="day-id">TIP</span><div class="row-content"><span class="ttag proj">STRATEGY</span> Real SQL interviews: explain your approach before writing. Mention alternatives ("I could also use a CTE here..."). Talk about performance.</div></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 25</div><div class="dcard-title">DE SYSTEM DESIGN</div></div>
+    <span class="badge hard">DESIGN</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content"><b>Framework for DE System Design:</b> Understand data → Sources → Ingestion → Processing → Storage → Serving → Monitoring</div></div>
+    <div class="row"><span class="day-id">SD1</span><div class="row-content"><b>Design a Real-time Analytics Platform:</b> Kafka → Flink/Spark → ClickHouse/Druid → Dashboard. Latency vs throughput tradeoffs.</div></div>
+    <div class="row"><span class="day-id">SD2</span><div class="row-content"><b>Design a Data Lake:</b> S3 zones (raw/silver/gold), partition strategy, schema evolution, metadata catalog (Glue/Hive Metastore).</div></div>
+    <div class="row"><span class="day-id">SD3</span><div class="row-content"><b>Design a Metrics Platform:</b> Dimensional modeling, pre-aggregation, OLAP cubes, caching layer, SLA guarantees.</div></div>
+    <div class="row project"><span class="day-id">MOCK</span><div class="row-content"><span class="ttag mock">MOCK 5</span> 45-min DE system design mock — design a reporting pipeline for 100M events/day. Present end-to-end.</div></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 26–27</div><div class="dcard-title">PROJECT 3: STREAMING DASHBOARD</div></div>
+    <span class="badge proj">PROJECT</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row project"><span class="day-id">🎯</span><div class="row-content"><span class="ttag proj">PROJECT 3</span> <b>Real-time Stock/Crypto Dashboard</b></div></div>
+    <div class="row"><span class="day-id">D26</span><div class="row-content"><b>Build:</b> Fetch live data from free API (Yahoo Finance / CoinGecko) → Kafka producer → PySpark Structured Streaming consumer → aggregate per minute</div></div>
+    <div class="row"><span class="day-id">D27</span><div class="row-content"><b>Add:</b> Store aggregates in PostgreSQL/Redis. Simple Streamlit dashboard to visualize. Alerts when price changes >5%.</div></div>
+    <div class="row"><span class="day-id">STACK</span><div class="row-content">Stack: <span class="ttag tool">Kafka</span><span class="ttag tool">PySpark</span><span class="ttag tool">Redis</span><span class="ttag tool">Streamlit</span><span class="ttag tool">Docker</span></div></div>
+    <div class="row project"><span class="day-id">GH</span><div class="row-content"><span class="ttag proj">GITHUB</span> Push with GIF demo in README. This shows: streaming, real-time processing, visualization — all in one.</div></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 28</div><div class="dcard-title">MOCK INTERVIEW MARATHON</div></div>
+    <span class="badge mock">MOCK ×3</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">MOCK</span><div class="row-content"><span class="ttag mock">MOCK 6</span> <b>SQL Round:</b> 3 StrataScratch company-tagged problems (Google/Airbnb/Uber), 40 min, talk through approach</div><span class="row-qs">3Q</span></div>
+    <div class="row"><span class="day-id">MOCK</span><div class="row-content"><span class="ttag mock">MOCK 7</span> <b>Pandas/Python Round:</b> Given dataframe problem, produce output. Explain your cleaning approach.</div><span class="row-qs">2Q</span></div>
+    <div class="row"><span class="day-id">MOCK</span><div class="row-content"><span class="ttag mock">MOCK 8</span> <b>DE Concepts Round:</b> Explain Spark partitioning, dbt incremental models, Airflow retries, Kafka exactly-once — verbal only</div></div>
+    <div class="row project"><span class="day-id">REV</span><div class="row-content"><span class="ttag proj">REVIEW</span> Grade yourself on all 8 mocks. Write what you'd do differently. Top 3 patterns you still need to practice.</div></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 29</div><div class="dcard-title">GAPS + HARD SQL SPRINT</div></div>
+    <span class="badge hard">HARD</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content">Review your personal SQL cheatsheet. Identify gaps. Re-solve any problem you got wrong in mocks without looking at solutions.</div></div>
+    <div class="row"><span class="day-id">Q1</span><div class="row-content"><b>Hard SQL sprint:</b> Human Traffic of Stadium, Trips and Users, Department Top 3, Find Median Given Frequency</div><span class="row-qs">4Q</span></div>
+    <div class="row"><span class="day-id">Q2</span><div class="row-content"><b>StrataScratch premium:</b> Airbnb — Estimate Search Conversion Rate, Uber — Top 5 Drivers, Lyft — User Growth</div><span class="row-qs">3Q</span></div>
+    <div class="row project"><span class="day-id">PREP</span><div class="row-content"><span class="ttag proj">PREP</span> For each project on GitHub: write 3 bullet points of what you'd say about it in an interview. Practice saying it out loud.</div></div>
+  </div>
+</div>
+
+<div class="dcard">
+  <div class="dcard-top">
+    <div><div class="dcard-num">DAY 30</div><div class="dcard-title">FINAL REVIEW + APPLY 🚀</div></div>
+    <span class="badge proj">🎯 DONE</span>
+  </div>
+  <div class="dcard-body">
+    <div class="row"><span class="day-id">AM</span><div class="row-content"><b>Full review:</b> Read through your cheatsheets — SQL patterns, Pandas patterns, DE concepts. Active recall only.</div></div>
+    <div class="row"><span class="day-id">GH</span><div class="row-content"><b>Portfolio check:</b> 3 projects on GitHub with READMEs, architecture diagrams, running instructions. Pin them on your profile.</div></div>
+    <div class="row"><span class="day-id">CV</span><div class="row-content"><b>Resume bullets:</b> "Built end-to-end Airflow + PySpark pipeline processing X records/day", "Designed star schema DWH reducing query time by X%"</div></div>
+    <div class="row"><span class="day-id">🚀</span><div class="row-content"><b>Apply to:</b> Data Engineer, Analytics Engineer, Data Analyst, SQL Developer roles. You have the skills. Go get it.</div></div>
+    <div class="row project"><span class="day-id">🏆</span><div class="row-content"><span class="ttag proj">COMPLETE</span> <b>30 DAYS DONE. SQL + DE STACK UNLOCKED. YOU'RE READY.</b></div></div>
+  </div>
+</div>
+
+</div>
+</div>
+
+
+<!-- ════════════════════════════════
+     TOOLS + RESOURCES
+════════════════════════════════ -->
+<div class="page" id="pg4">
+<div class="pbanner" style="border-left:3px solid var(--red);">
+  <div>
+    <div class="p-tag" style="color:var(--red)">TOOLS · RESOURCES · CONCEPTS</div>
+    <div class="p-name">YOUR COMPLETE DE ARSENAL</div>
+    <div class="p-desc">Every tool, platform, and concept you need. Bookmark this. Use it every day.</div>
+  </div>
+</div>
+
+<div class="res-section">
+  <div class="res-h" style="color:var(--cyan)">SQL PRACTICE PLATFORMS</div>
+  <div class="tool-grid">
+    <div class="tool-card"><div class="tool-name">LeetCode SQL</div><div class="tool-cat">PROBLEMS</div><div class="tool-desc">180+ SQL problems. Window functions, hard aggregations. Start here for interview prep.</div></div>
+    <div class="tool-card"><div class="tool-name">StrataScratch</div><div class="tool-cat">REAL INTERVIEW Qs</div><div class="tool-desc">Company-tagged SQL problems from Google, Airbnb, Uber, Netflix. Closest to real interviews.</div></div>
+    <div class="tool-card"><div class="tool-name">HackerRank SQL</div><div class="tool-cat">FUNDAMENTALS</div><div class="tool-desc">Good for basics to intermediate. Structured learning path. Good for beginners.</div></div>
+    <div class="tool-card"><div class="tool-name">Mode Analytics SQL</div><div class="tool-cat">TUTORIALS</div><div class="tool-desc">Free SQL tutorial with real datasets. Excellent for window functions and analytics SQL.</div></div>
+    <div class="tool-card"><div class="tool-name">pgexercises.com</div><div class="tool-cat">POSTGRESQL</div><div class="tool-desc">PostgreSQL-specific exercises from basic to advanced. Great for joins and aggregations.</div></div>
+    <div class="tool-card"><div class="tool-name">DataLemur</div><div class="tool-cat">SQL INTERVIEWS</div><div class="tool-desc">SQL interview questions with explanations. Company tagged. Free + premium tier.</div></div>
+  </div>
+</div>
+
+<div class="res-section">
+  <div class="res-h" style="color:var(--lime)">DATA ENGINEERING TOOLS STACK</div>
+  <div class="tool-grid">
+    <div class="tool-card"><div class="tool-name">Apache Airflow</div><div class="tool-cat">ORCHESTRATION</div><div class="tool-desc">Industry standard workflow orchestrator. DAGs, operators, XComs. Use Astronomer for managed.</div></div>
+    <div class="tool-card"><div class="tool-name">Apache Spark</div><div class="tool-cat">PROCESSING</div><div class="tool-desc">Distributed compute engine. PySpark for Python. Use Databricks Community (free tier).</div></div>
+    <div class="tool-card"><div class="tool-name">dbt Core</div><div class="tool-cat">TRANSFORMATION</div><div class="tool-desc">SQL-based transformation layer. Free and open source. Works with any SQL warehouse.</div></div>
+    <div class="tool-card"><div class="tool-name">Apache Kafka</div><div class="tool-cat">STREAMING</div><div class="tool-desc">Distributed event streaming. Use Confluent Cloud free tier or local Docker Compose.</div></div>
+    <div class="tool-card"><div class="tool-name">BigQuery</div><div class="tool-cat">CLOUD DWH</div><div class="tool-desc">Serverless Google data warehouse. $300 free credit. Best for learning cloud analytics SQL.</div></div>
+    <div class="tool-card"><div class="tool-name">Snowflake</div><div class="tool-cat">CLOUD DWH</div><div class="tool-desc">30-day free trial. Virtual warehouses, Time Travel. Most popular enterprise DWH in 2024.</div></div>
+    <div class="tool-card"><div class="tool-name">Pandas</div><div class="tool-cat">PYTHON DATA</div><div class="tool-desc">Core Python data manipulation. Know it deeply — most data roles need it daily.</div></div>
+    <div class="tool-card"><div class="tool-name">Great Expectations</div><div class="tool-cat">DATA QUALITY</div><div class="tool-desc">Data validation framework. Define expectations, run tests, catch bad data early.</div></div>
+  </div>
+</div>
+
+<div class="res-section">
+  <div class="res-h" style="color:var(--amber)">CORE CONCEPTS REFERENCE</div>
+  <div class="concept-grid">
+    <div class="concept-card">
+      <div class="con-h c">SQL MUST-KNOW</div>
+      <ul class="con-list">
+        <li>Window functions: ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD</li>
+        <li>Execution order: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY</li>
+        <li>CTE vs subquery vs temp table — when to use each</li>
+        <li>Index types: B-tree (default), Hash, GIN (JSONB), BRIN (time series)</li>
+        <li>EXPLAIN ANALYZE — read the query plan</li>
+        <li>NULL handling: IS NULL, COALESCE, NULLIF, NVL</li>
+        <li>ACID properties: Atomicity, Consistency, Isolation, Durability</li>
+        <li>Isolation levels: Read Uncommitted, Read Committed, Repeatable Read, Serializable</li>
+      </ul>
+    </div>
+    <div class="concept-card">
+      <div class="con-h l">DATA MODELING</div>
+      <ul class="con-list">
+        <li>Star schema: 1 fact + multiple dimension tables</li>
+        <li>Snowflake schema: normalized dimensions</li>
+        <li>SCD Type 1: overwrite, Type 2: new row + effective dates, Type 3: extra column</li>
+        <li>Grain: the most atomic level a fact table row represents</li>
+        <li>Surrogate key vs natural key</li>
+        <li>Conformed dimensions: shared across fact tables</li>
+        <li>Data vault: Hub, Link, Satellite — for audit-heavy orgs</li>
+      </ul>
+    </div>
+    <div class="concept-card">
+      <div class="con-h a">SPARK INTERNALS</div>
+      <ul class="con-list">
+        <li>DAG = series of stages → each stage = set of tasks</li>
+        <li>Narrow vs wide transformations (shuffle)</li>
+        <li>Shuffle: most expensive operation — minimize it</li>
+        <li>Broadcast join: small table replicated to all executors</li>
+        <li>Skew: salt large keys or use AQE (Adaptive Query Execution)</li>
+        <li>Cache() persists in memory, persist() allows disk overflow</li>
+        <li>Parquet: columnar, compressed — always prefer over CSV</li>
+      </ul>
+    </div>
+    <div class="concept-card">
+      <div class="con-h t">DE INTERVIEW CONCEPTS</div>
+      <ul class="con-list">
+        <li>Idempotency: running pipeline multiple times = same result</li>
+        <li>Exactly-once vs at-least-once delivery semantics</li>
+        <li>Backfill: reprocess historical data after logic change</li>
+        <li>Schema evolution: adding/removing columns without breaking readers</li>
+        <li>Data lineage: track where data came from and transformations applied</li>
+        <li>Partitioning strategy: date partition for time series, hash for uniform distribution</li>
+        <li>Lambda architecture: batch layer + speed layer + serving layer</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="res-section">
+  <div class="res-h" style="color:var(--teal)">DAILY SCHEDULE TEMPLATE</div>
+  <div class="schedule-table">
+  <table>
+    <tr><th>WEEK</th><th>MORNING (1.5 HRS)</th><th>AFTERNOON (1.5 HRS)</th><th>EVENING (1 HR)</th></tr>
+    <tr><td>WEEK 1</td><td><b>Learn concept</b> + read docs</td><td><span class="l">10 SQL problems</span> on LeetCode/StrataScratch</td><td>Review mistakes + update cheatsheet</td></tr>
+    <tr><td>WEEK 2</td><td><b>Pandas concept</b> + notebook</td><td><span class="l">Code lab</span> on real dataset</td><td>LeetCode Pandas problems (5Q)</td></tr>
+    <tr><td>WEEK 3</td><td><b>Tool tutorial</b> (Spark/Airflow/dbt)</td><td><span class="l">Build something</span> with the tool</td><td>Concept review + interview prep notes</td></tr>
+    <tr><td>WEEK 4</td><td><b>Project work</b> — build features</td><td><span class="l">SQL hard problems</span> + mocks</td><td>GitHub push + portfolio polish</td></tr>
+  </table>
+  </div>
+</div>
+
+<div class="res-section">
+  <div class="res-h" style="color:var(--red)">SQL INTERVIEW CHEAT PATTERNS</div>
+  <div class="concept-grid">
+    <div class="concept-card">
+      <div class="con-h c">RANKING PATTERN</div>
+      <ul class="con-list">
+        <li>Top N per group → <code>ROW_NUMBER() OVER(PARTITION BY grp ORDER BY val DESC)</code></li>
+        <li>Then <code>WHERE rn &lt;= N</code> in outer query or CTE</li>
+        <li>Use DENSE_RANK if ties should be counted together</li>
+      </ul>
+    </div>
+    <div class="concept-card">
+      <div class="con-h l">RUNNING TOTAL PATTERN</div>
+      <ul class="con-list">
+        <li><code>SUM(col) OVER(PARTITION BY grp ORDER BY date ROWS UNBOUNDED PRECEDING)</code></li>
+        <li>For moving avg: <code>ROWS BETWEEN 6 PRECEDING AND CURRENT ROW</code></li>
+        <li>Running count, cumulative percent: same template</li>
+      </ul>
+    </div>
+    <div class="concept-card">
+      <div class="con-h a">YoY / MoM GROWTH</div>
+      <ul class="con-list">
+        <li><code>LAG(metric, 1) OVER(PARTITION BY entity ORDER BY period)</code></li>
+        <li>Growth = <code>(current - prev) / prev * 100</code></li>
+        <li>Handle NULL prev (first period) with <code>COALESCE</code></li>
+      </ul>
+    </div>
+    <div class="concept-card">
+      <div class="con-h t">COHORT RETENTION</div>
+      <ul class="con-list">
+        <li>CTE 1: first activity date per user (cohort assignment)</li>
+        <li>CTE 2: join all activity to get period offset</li>
+        <li>Final: <code>COUNT(DISTINCT user) / cohort_size</code> per offset</li>
+      </ul>
+    </div>
+    <div class="concept-card">
+      <div class="con-h c">DEDUP / LATEST RECORD</div>
+      <ul class="con-list">
+        <li><code>ROW_NUMBER() OVER(PARTITION BY id ORDER BY updated_at DESC)</code></li>
+        <li>Filter <code>WHERE rn = 1</code> — gets latest record per entity</li>
+        <li>Useful for SCD Type 2 and dedup scenarios</li>
+      </ul>
+    </div>
+    <div class="concept-card">
+      <div class="con-h l">GAPS & ISLANDS</div>
+      <ul class="con-list">
+        <li><code>ROW_NUMBER()</code> – <code>ROW_NUMBER() OVER(PARTITION BY date_col)</code></li>
+        <li>Difference is constant for consecutive sequences → GROUP BY it</li>
+        <li>Use for: consecutive logins, consecutive dates, sessionization</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div><!-- page 4 -->
+
+</div><!-- wrap -->
+<footer>
+  <div class="wrap">
+    30-DAY PLAN · SQL + DATA ENGINEERING · <span class="hl">BUILD · QUERY · SHIP · GET HIRED</span> 🚀
+  </div>
+</footer>
+
+<script>
+function show(n){
+  document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('active',i===n));
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===n));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
